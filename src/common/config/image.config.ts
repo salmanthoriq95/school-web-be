@@ -5,7 +5,6 @@ export const IMAGE_CONFIG = {
   ALLOWED_FORMATS: ['jpg', 'jpeg'],
   ALLOWED_MIME_TYPES: ['image/jpeg'],
 
-  // Aspect ratio configurations
   ASPECT_RATIOS: {
     SQUARE: {
       name: 'square',
@@ -27,7 +26,6 @@ export const IMAGE_CONFIG = {
     },
   },
 
-  // Recommended sizes for each type (untuk frontend reference)
   RECOMMENDED_SIZES: {
     SQUARE: '400x400px',
     PORTRAIT: '300x400px',
