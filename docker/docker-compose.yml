@@ -1,0 +1,97 @@
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: school_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_change_me
+      MYSQL_DATABASE: school_db
+      MYSQL_USER: school_user
+      MYSQL_PASSWORD: school_password_change_me
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - '3306:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - school_network
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: school_backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_PREFIX: api
+
+      # Database
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: school_user
+      DB_PASSWORD: school_password_change_me
+      DB_NAME: school_db
+      DB_SYNCHRONIZE: 'false'
+      DB_LOGGING: 'false'
+
+      # JWT
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: 24h
+
+      # Google Drive
+      GOOGLE_DRIVE_FOLDER_ID: ${GOOGLE_DRIVE_FOLDER_ID}
+      GOOGLE_DRIVE_CREDENTIALS_PATH: src/config/google-drive-credentials.json
+
+      # Email
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+
+      # Password Reset
+      FORGOT_PASSWORD_EXPIRATION: 1h
+      FORGOT_PASSWORD_REDIRECT_URL: ${FORGOT_PASSWORD_REDIRECT_URL}
+
+      # Image Validation
+      MAX_IMAGE_SIZE_MB: 5
+      IMAGE_ALLOWED_FORMATS: jpg,jpeg
+
+    ports:
+      - '3000:3000'
+
+    volumes:
+      - ./src:/app/src
+      - ./dist:/app/dist
+      - ./src/config/google-drive-credentials.json:/app/src/config/google-drive-credentials.json:ro
+
+    networks:
+      - school_network
+
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/api/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  school_network:
+    driver: bridge

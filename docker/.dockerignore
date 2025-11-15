@@ -1,0 +1,12 @@
+# .dockerignore
+node_modules
+npm-debug.log
+dist
+.env
+.git
+.gitignore
+.editorconfig
+.eslintignore
+src/**/*.spec.ts
+test
+README.md
