@@ -6,6 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "prebuild": "rimraf dist",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
@@ -17,7 +18,12 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "typeorm": "typeorm-ts-node-esm",
+    "migration:generate": "typeorm migration:generate -d typeorm.config.ts database/migrations/InitialSchema",
+    "migration:run": "typeorm migration:run -d typeorm.config.ts",
+    "migration:revert": "typeorm migration:revert -d typeorm.config.ts",
+    "migration:show": "typeorm migration:show -d typeorm.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.8",

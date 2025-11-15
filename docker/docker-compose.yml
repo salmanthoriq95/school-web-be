@@ -4,20 +4,15 @@ services:
   mysql:
     image: mysql:8.0
     container_name: school_mysql
-    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_password_change_me
+      MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: school_db
-      MYSQL_USER: school_user
-      MYSQL_PASSWORD: school_password_change_me
       MYSQL_ROOT_HOST: '%'
+    command: --default-authentication-plugin=mysql_native_password
     ports:
-      - '3306:3306'
+      - '3307:3306'
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database/init:/docker-entrypoint-initdb.d
-    networks:
-      - school_network
     healthcheck:
       test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
       interval: 10s
@@ -42,7 +37,7 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       DB_USERNAME: school_user
-      DB_PASSWORD: school_password_change_me
+      DB_PASSWORD: root
       DB_NAME: school_db
       DB_SYNCHRONIZE: 'false'
       DB_LOGGING: 'false'
